@@ -303,3 +303,18 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Weekend 2 milestone 5: final verification + pre-PyPI build checks.
+
+## Weekend 2 — Milestone 5: verification and ship checklist (completed)
+
+### What I did
+
+- Ran full suite (`25 passed`) and package build (`uv build` success).
+- Added `PUBLISHING.md` with exact TestPyPI → PyPI release steps and verification commands.
+
+### Why
+
+- Gives a deterministic release path for Wednesday ship without guesswork.
+
+### Next
+
+- Publish to TestPyPI/PyPI when token is ready.
