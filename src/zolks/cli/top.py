@@ -12,6 +12,9 @@ import click
 from rich.console import Console
 from rich.table import Table
 
+from zolks.cli._format import format_cost, format_tokens
+
+NANODOLLARS_PER_USD = 1_000_000_000
 
 GroupBy = Literal["agent", "user", "feature", "model"]
 GROUP_COL = {
@@ -82,11 +85,11 @@ def top_cmd(group_by: GroupBy, since: str, limit: int, db_path: Path | None) -> 
             {col} AS key,
             COUNT(*) AS runs,
             COALESCE(SUM(input_tokens + output_tokens + cache_creation_tokens + cache_read_tokens), 0) AS tokens,
-            COALESCE(SUM(cost_usd), 0.0) AS cost
+            COALESCE(SUM(cost_nanodollars), 0) AS cost_nano
         FROM events
         WHERE timestamp >= ?
         GROUP BY key
-        ORDER BY cost DESC
+        ORDER BY cost_nano DESC
         LIMIT ?
         """,
         (start.isoformat(), limit),
@@ -94,7 +97,7 @@ def top_cmd(group_by: GroupBy, since: str, limit: int, db_path: Path | None) -> 
 
     previous_rows = conn.execute(
         f"""
-        SELECT {col} AS key, COALESCE(SUM(cost_usd), 0.0) AS cost
+        SELECT {col} AS key, COALESCE(SUM(cost_nanodollars), 0) AS cost_nano
         FROM events
         WHERE timestamp >= ? AND timestamp < ?
         GROUP BY key
@@ -103,10 +106,20 @@ def top_cmd(group_by: GroupBy, since: str, limit: int, db_path: Path | None) -> 
     ).fetchall()
     conn.close()
 
-    previous_map = {row[0]: float(row[1]) for row in previous_rows}
+    previous_map = {
+        row[0]: float(row[1]) / NANODOLLARS_PER_USD
+        for row in previous_rows
+    }
 
-    for key, runs, tokens, cost in current_rows:
-        trend = _trend_symbol(float(cost), previous_map.get(key, 0.0))
-        table.add_row(str(key), f"{runs:,}", f"{tokens:,}", f"${float(cost):.2f}", trend)
+    for key, runs, tokens, cost_nano in current_rows:
+        cost_usd = float(cost_nano) / NANODOLLARS_PER_USD
+        trend = _trend_symbol(cost_usd, previous_map.get(key, 0.0))
+        table.add_row(
+            str(key),
+            format_tokens(int(runs)),
+            format_tokens(int(tokens)),
+            format_cost(cost_usd),
+            trend,
+        )
 
     console.print(table)

@@ -98,7 +98,8 @@ def test_sync_error_path_emits_failure_event() -> None:
     messages_cls = sys.modules["anthropic.resources.messages"].Messages
 
     try:
-        messages_cls().create(model="claude-haiku-4-5")
+        with zolks.tag(agent="failing-bot", feature="checkout", team="core"):
+            messages_cls().create(model="claude-haiku-4-5")
     except ValueError:
         pass
     else:  # pragma: no cover
@@ -107,6 +108,8 @@ def test_sync_error_path_emits_failure_event() -> None:
     assert len(recorder.events) == 1
     assert recorder.events[0].success is False
     assert recorder.events[0].error_type == "ValueError"
+    assert recorder.events[0].agent == "failing-bot"
+    assert recorder.events[0].tags["team"] == "core"
 
 
 def test_async_messages_create_emits_event() -> None:
@@ -116,12 +119,15 @@ def test_async_messages_create_emits_event() -> None:
     async_messages_cls = sys.modules["anthropic.resources.messages"].AsyncMessages
 
     async def run() -> None:
-        response = await async_messages_cls().create(model="claude-sonnet-4")
+        with zolks.tag(agent="async-bot", feature="research", team="ml"):
+            response = await async_messages_cls().create(model="claude-sonnet-4")
         assert response.usage.output_tokens == 9
 
     asyncio.run(run())
     assert len(recorder.events) == 1
     assert recorder.events[0].model == "claude-sonnet-4"
+    assert recorder.events[0].agent == "async-bot"
+    assert recorder.events[0].tags["team"] == "ml"
 
 
 def test_tag_context_propagates_agent_to_emitted_event() -> None:

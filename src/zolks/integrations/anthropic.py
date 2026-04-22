@@ -12,7 +12,8 @@ from zolks._version import __version__
 from zolks.core.buffer import get_buffer
 from zolks.core.config import get_config
 from zolks.core.context import ATTRIBUTION_FIELDS, current_tags
-from zolks.core.event import Event, compute_cost
+from zolks.core.event import Event, SOURCE_SDK
+from zolks.core.pricing import CURRENT_PRICING_VERSION, compute_cost
 
 _patched = False
 
@@ -135,6 +136,7 @@ def _emit_event(
         cache_creation_tokens=cache_creation,
         cache_read_tokens=cache_read,
         cost_usd=cost,
+        pricing_version=CURRENT_PRICING_VERSION,
         latency_ms=latency_ms,
         agent=ctx.get("agent"),
         user_id=ctx.get("user_id"),
@@ -148,6 +150,7 @@ def _emit_event(
         stream=bool(stream),
         success=success,
         error_type=error_type,
+        source=SOURCE_SDK,
         sdk_version=__version__,
         env=config.env,
     )

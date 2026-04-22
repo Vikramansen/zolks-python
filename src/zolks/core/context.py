@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
 from typing import Any, Callable, Generator, Optional, TypeVar
-import asyncio
 
-ATTRIBUTION_FIELDS = {"agent", "user_id", "feature", "session_id"}
+ATTRIBUTION_FIELDS: frozenset[str] = frozenset({"agent", "user_id", "feature", "session_id"})
 
 _tag_stack: ContextVar[tuple[dict[str, Any], ...]] = ContextVar("zolks_tags", default=())
 

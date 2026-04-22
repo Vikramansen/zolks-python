@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import math
 import warnings
+import math
 
-from zolks.core.event import ANTHROPIC_PRICING, compute_cost
+from zolks.core.pricing import ANTHROPIC_PRICING_V1, compute_cost
 
 
 def test_compute_cost_handles_all_declared_models() -> None:
-    for model, rates in ANTHROPIC_PRICING.items():
+    for model, rates in ANTHROPIC_PRICING_V1.items():
         input_tokens = 2_000
         output_tokens = 1_500
         cache_creation_tokens = 250

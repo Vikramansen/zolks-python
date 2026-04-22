@@ -76,3 +76,8 @@ def test_extra_tags_pass_through() -> None:
         assert tags["agent"] == "foo"
         assert tags["environment"] == "prod"
         assert tags["customer_tier"] == "enterprise"
+
+
+def test_empty_tag_call_is_noop() -> None:
+    with tag():
+        assert current_tags() == {}
