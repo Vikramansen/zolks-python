@@ -284,3 +284,22 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Weekend 2 milestone 4: clean README to weekend-2 messaging and document `untagged` activation behavior.
+
+## Weekend 2 — Milestone 4: docs and activation messaging (completed)
+
+### What I did
+
+- Rewrote `README.md` to weekend-2 positioning:
+  - concise install + minimal usage,
+  - explicit `zolks.tag(...)` attribution example,
+  - `untagged` activation note for `zolks top`,
+  - corrected status back to Anthropic-only.
+- Updated `examples/live_demo.py` to use `zolks.tag(...)` instead of internal config mutation.
+
+### Why
+
+- Keeps onboarding honest and directly aligned with the attribution feature launch.
+
+### Next
+
+- Weekend 2 milestone 5: final verification + pre-PyPI build checks.

@@ -33,16 +33,16 @@ def main() -> int:
 
     zolks.init(enabled=True, auto_patch=True, env="local-demo")
     cfg = get_config()
-    cfg._tags_stack = [{"agent": agent, "feature": "live-demo"}]
 
     client = Anthropic()
     print("\nSending request to Anthropic...")
     try:
-        response = client.messages.create(
-            model="claude-haiku-4-5",
-            max_tokens=180,
-            messages=[{"role": "user", "content": message}],
-        )
+        with zolks.tag(agent=agent, feature="live-demo"):
+            response = client.messages.create(
+                model="claude-haiku-4-5",
+                max_tokens=180,
+                messages=[{"role": "user", "content": message}],
+            )
     except Exception as exc:  # noqa: BLE001
         print(f"\nRequest failed: {type(exc).__name__}: {exc}")
         print("Tip: verify API key, network, and Anthropic account access to the model.")

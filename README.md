@@ -1,41 +1,49 @@
 # zolks
 
-Cost observability for AI agents.
-
-## Install
+Cost observability for AI agent apps.
 
 ```bash
-uv sync --extra dev
-# or with pip
-pip install zolks
+pip install zolks anthropic
 ```
 
-## Fastest live demo
+## Quick start
 
-```python
+```bash
 uv run python examples/live_demo.py
 ```
 
-Paste API key, type one message, and it will show:
-- model reply
-- `zolks stats`
-- `zolks top`
-
-## Minimal usage in your code
+## Minimal usage
 
 ```python
 import zolks
 zolks.init()
+
 from anthropic import Anthropic
 client = Anthropic()
-client.messages.create(
-    model="claude-haiku-4-5",
-    max_tokens=20,
-    messages=[{"role": "user", "content": "hi"}],
-)
+
+with zolks.tag(agent="refund-bot", user_id="user_123"):
+    client.messages.create(
+        model="claude-haiku-4-5",
+        max_tokens=20,
+        messages=[{"role": "user", "content": "hi"}],
+    )
 ```
 
-Then run:
+Then:
+
+```bash
+zolks top --group-by agent
+```
+
+If you see `untagged`, your calls are not tagged yet.
+
+## What it does
+
+Zolks monkey-patches Anthropic `messages.create()` calls, captures tokens/latency/cost,
+and writes events to `~/.zolks/events.db` (SQLite, local-first). Use `tag(...)` or
+`track(...)` to attribute spend to agents/users/features.
+
+## Commands
 
 ```bash
 zolks top
@@ -43,7 +51,7 @@ zolks stats
 zolks tail
 ```
 
-## Run tests quickly
+## Tests
 
 ```bash
 ./scripts/test.sh
@@ -51,7 +59,8 @@ zolks tail
 
 ## Status
 
-`0.1.0` — Anthropic only, SQLite only, no cloud yet. Roadmap in `ROADMAP.md`.
+`0.1.0` — Anthropic only, SQLite only, no cloud yet.
+Roadmap in `ROADMAP.md`.
 Known limitations are tracked in `KNOWN_LIMITATIONS.md`.
 
 ## License
