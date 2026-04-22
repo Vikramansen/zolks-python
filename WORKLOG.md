@@ -78,3 +78,24 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 5: implement config singleton, `init()`, and stub tag context with buffer/writer wiring.
+
+## Milestone 5 — Config and init wiring (completed)
+
+### What I did
+
+- Expanded `src/zolks/core/config.py`:
+  - env-aware defaults (`ZOLKS_DB_PATH`, `ZOLKS_ENV`),
+  - `current_tags()` support,
+  - `init()` now provisions `SQLiteWriter` + `AsyncBuffer`,
+  - replaces previous buffer safely on re-init,
+  - optional integration patch trigger when `auto_patch=True`.
+- Added `tests/test_config.py` to verify runtime overrides and buffer wiring.
+- Ran `uv run pytest tests/test_event.py tests/test_writer.py tests/test_buffer.py tests/test_config.py`.
+
+### Why
+
+- `init()` is the promised one-line integration path; it must do real setup now.
+
+### Next
+
+- Milestone 6: implement Anthropic monkey-patch adapter and integration tests.
