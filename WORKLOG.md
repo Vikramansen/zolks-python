@@ -144,3 +144,22 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 8: tighten README with explicit quickstart and current constraints.
+
+## Milestone 8 — Documentation pass (completed)
+
+### What I did
+
+- Expanded `README.md` with:
+  - install instructions,
+  - full 3-line usage path including Anthropic call,
+  - CLI command summary,
+  - status and roadmap pointer.
+- Added `docs/images/README.md` and image folder placeholder for future `zolks top` screenshot.
+
+### Why
+
+- Keeps onboarding under 2 minutes and preserves handoff context if a fresh agent joins.
+
+### Next
+
+- Milestone 9: full local verification flow (`pytest`, build, install wheel, smoke run).

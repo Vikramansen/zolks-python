@@ -5,7 +5,7 @@ Cost observability for AI agents.
 ## Install
 
 ```bash
-uv add zolks
+uv add zolks anthropic
 # or
 pip install zolks
 ```
@@ -15,17 +15,29 @@ pip install zolks
 ```python
 import zolks
 zolks.init()
+
+from anthropic import Anthropic
+client = Anthropic()
+_ = client.messages.create(
+    model="claude-haiku-4-5",
+    max_tokens=10,
+    messages=[{"role": "user", "content": "hi"}],
+)
 ```
 
-Then use Anthropic as usual; Zolks auto-captures events to local SQLite.
+Then inspect usage:
+
+```bash
+zolks top
+```
 
 ## What you get
 
-- `zolks stats`
-- `zolks top`
+- `zolks stats --since 24h|7d|30d`
+- `zolks top --group-by agent|user|feature|model`
 - `zolks tail`
 
-Screenshot of `zolks top` will be added during milestone 8.
+Screenshot path (to be updated with a real capture): `docs/images/zolks-top.png`.
 
 ## How it works
 
