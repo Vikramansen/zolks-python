@@ -5,43 +5,49 @@ Cost observability for AI agents.
 ## Install
 
 ```bash
-uv add zolks anthropic
-# or
+uv sync --extra dev
+# or with pip
 pip install zolks
 ```
 
-## Usage
+## Fastest live demo
+
+```python
+uv run python examples/live_demo.py
+```
+
+Paste API key, type one message, and it will show:
+- model reply
+- `zolks stats`
+- `zolks top`
+
+## Minimal usage in your code
 
 ```python
 import zolks
 zolks.init()
-
 from anthropic import Anthropic
 client = Anthropic()
-_ = client.messages.create(
+client.messages.create(
     model="claude-haiku-4-5",
-    max_tokens=10,
+    max_tokens=20,
     messages=[{"role": "user", "content": "hi"}],
 )
 ```
 
-Then inspect usage:
+Then run:
 
 ```bash
 zolks top
+zolks stats
+zolks tail
 ```
 
-## What you get
+## Run tests quickly
 
-- `zolks stats --since 24h|7d|30d`
-- `zolks top --group-by agent|user|feature|model`
-- `zolks tail`
-
-Screenshot path (to be updated with a real capture): `docs/images/zolks-top.png`.
-
-## How it works
-
-`zolks.init()` enables local capture and auto-patches Anthropic message creation so each completed call emits a structured event into a background buffer that flushes to SQLite.
+```bash
+./scripts/test.sh
+```
 
 ## Status
 

@@ -201,3 +201,26 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Ready for design-partner test cycle and bug-fix iteration.
+
+## Post-milestone update — interactive demo helper
+
+### What I did
+
+- Added `examples/live_demo.py` so a user can:
+  - paste API key,
+  - type a message,
+  - see model response,
+  - immediately see captured Zolks stats/top output.
+- Updated README with a one-command quickstart for this flow.
+
+### Why
+
+- Removes friction for first-time verification and demos.
+
+## Post-milestone update — README + test ergonomics
+
+### What I did
+
+- Shortened README to a tighter quickstart flow.
+- Added `scripts/test.sh` so tests can be run with one command.
+- Kept existing live demo path and clarified the expected output.
