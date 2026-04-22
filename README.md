@@ -46,6 +46,7 @@ Screenshot path (to be updated with a real capture): `docs/images/zolks-top.png`
 ## Status
 
 `0.1.0` — Anthropic only, SQLite only, no cloud yet. Roadmap in `ROADMAP.md`.
+Known limitations are tracked in `KNOWN_LIMITATIONS.md`.
 
 ## License
 

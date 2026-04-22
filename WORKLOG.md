@@ -186,3 +186,18 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 10: final cleanup + summarize known limitations before design-partner trial.
+
+## Milestone 10 — Cleanup and handoff readiness (completed)
+
+### What I did
+
+- Added `KNOWN_LIMITATIONS.md` to make weekend-1 scope boundaries explicit.
+- Linked limitations doc from README status section.
+
+### Why
+
+- Prevents scope confusion for new agents and design partners during early trials.
+
+### Next
+
+- Ready for design-partner test cycle and bug-fix iteration.
