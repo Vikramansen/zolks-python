@@ -99,3 +99,27 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 6: implement Anthropic monkey-patch adapter and integration tests.
+
+## Milestone 6 — Anthropic integration patch (completed)
+
+### What I did
+
+- Implemented `patch_anthropic()` and patch guards in `src/zolks/integrations/anthropic.py`.
+- Added sync and async wrapper logic for `.messages.create()`.
+- Added event emission with:
+  - token extraction from response usage,
+  - cost computation,
+  - latency capture,
+  - success/error metadata,
+  - config tag attribution and environment metadata.
+- Added `tests/test_integration_anthropic.py` using mocked anthropic modules to test sync, async, and error paths.
+- Ran full current suite:
+  - `uv run pytest tests/test_integration_anthropic.py tests/test_event.py tests/test_writer.py tests/test_buffer.py tests/test_config.py`
+
+### Why
+
+- Auto-patch is the core UX promise (`zolks.init()` with minimal user changes).
+
+### Next
+
+- Milestone 7: implement CLI commands (`stats`, `top`, `tail`) and CLI tests.
