@@ -7,6 +7,7 @@ from pathlib import Path
 from click.testing import CliRunner
 
 from zolks.cli.main import cli
+from zolks.cli import try_cmd as try_module
 from zolks.core.event import Event
 from zolks.core.writer import SQLiteWriter
 
@@ -91,3 +92,52 @@ def test_tail_command_streams_rows(tmp_path: Path) -> None:
     assert result.exit_code == 0
     assert "refund-bot" in result.output
     assert "claude-sonnet-4" in result.output
+
+
+def test_try_command_requires_api_key(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    runner = CliRunner()
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(try_module, "_check_anthropic_installed", lambda: try_module._CheckResult(True, "ok"))
+    monkeypatch.setattr(try_module, "_check_proxy_dependencies", lambda: try_module._CheckResult(True, "ok"))
+    monkeypatch.setattr(try_module, "_check_keyring_backend", lambda: try_module._CheckResult(True, "ok"))
+
+    result = runner.invoke(cli, ["try"])
+    assert result.exit_code == 1
+    assert "ANTHROPIC_API_KEY is not set" in result.output
+
+
+def test_try_command_is_registered_in_help() -> None:
+    runner = CliRunner()
+    result = runner.invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    assert "try" in result.output
+
+
+def test_top_command_formats_microcent_costs(tmp_path: Path) -> None:
+    db = tmp_path / "events.db"
+    writer = SQLiteWriter(db)
+    writer.write_batch(
+        [
+            Event(
+                id="micro",
+                timestamp=datetime.now(timezone.utc),
+                provider="anthropic",
+                model="claude-haiku-4-5",
+                input_tokens=10,
+                output_tokens=10,
+                cost_usd=0.00007,
+                latency_ms=42,
+                agent="tiny-cost-agent",
+            )
+        ]
+    )
+    writer.close()
+
+    runner = CliRunner()
+    result = runner.invoke(
+        cli,
+        ["top", "--group-by", "agent", "--since", "24h", "--limit", "5", "--db-path", str(db)],
+    )
+    assert result.exit_code == 0
+    assert "tiny-cost-agent" in result.output
+    assert "$0.000070" in result.output

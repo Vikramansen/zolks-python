@@ -9,6 +9,9 @@ import sqlite3
 
 import click
 
+from zolks.cli._format import format_cost, format_tokens
+
+NANODOLLARS_PER_USD = 1_000_000_000
 
 def _window_start(since: str) -> datetime:
     now = datetime.now(timezone.utc)
@@ -37,7 +40,7 @@ def stats_cmd(since: str, db_path: Path | None) -> None:
         SELECT
             COUNT(*) AS calls,
             COALESCE(SUM(input_tokens + output_tokens + cache_creation_tokens + cache_read_tokens), 0) AS tokens,
-            COALESCE(SUM(cost_usd), 0.0) AS cost,
+            COALESCE(SUM(cost_nanodollars), 0) AS cost_nano,
             COALESCE(CAST(AVG(latency_ms) AS INTEGER), 0) AS p50
         FROM events
         WHERE timestamp >= ?
@@ -46,6 +49,12 @@ def stats_cmd(since: str, db_path: Path | None) -> None:
     ).fetchone()
     conn.close()
 
-    calls, tokens, cost, p50 = row
+    calls, tokens, cost_nano, p50 = row
+    cost_usd = float(cost_nano) / NANODOLLARS_PER_USD
     click.echo(f"zolks — last {since}")
-    click.echo(f"  {calls:,} calls · {tokens:,} tokens · ${cost:.2f} · {p50}ms p50 latency")
+    click.echo(
+        f"  {format_tokens(int(calls))} calls · "
+        f"{format_tokens(int(tokens))} tokens · "
+        f"{format_cost(cost_usd)} · "
+        f"{p50}ms p50 latency"
+    )

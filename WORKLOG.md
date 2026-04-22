@@ -224,3 +224,187 @@ This file is updated at each milestone for handoff safety if context resets.
 - Shortened README to a tighter quickstart flow.
 - Added `scripts/test.sh` so tests can be run with one command.
 - Kept existing live demo path and clarified the expected output.
+
+## Weekend 2 — Milestone 1: context attribution core (completed)
+
+### What I did
+
+- Added `src/zolks/core/context.py` with:
+  - ContextVar-based tag stack,
+  - `current_tags()`,
+  - `tag(...)` context manager,
+  - `track(...)` decorator for sync/async callables.
+- Updated package exports in `src/zolks/__init__.py` to expose `tag` and `track`.
+- Removed weekend-1 stub tag ownership from `core/config.py`.
+
+### Why
+
+- Context-local attribution is the foundation for safe concurrent tagging.
+
+### Next
+
+- Weekend 2 milestone 2: wire Anthropic emit path to context attribution and update CLI activation label to `untagged`.
+
+## Weekend 2 — Milestone 2: integration wiring + activation UX (completed)
+
+### What I did
+
+- Updated `integrations/anthropic.py` to use `current_tags()` from context layer.
+- Promoted attribution fields from context and serialized extra tags as strings.
+- Updated `zolks top` group fallback label from `(unknown)` to `untagged`.
+
+### Why
+
+- This makes attribution actually flow into persisted events and creates a clear activation signal in CLI output.
+
+### Next
+
+- Weekend 2 milestone 3: add exhaustive context tests and integration attribution test.
+
+## Weekend 2 — Milestone 3: attribution tests (completed)
+
+### What I did
+
+- Added `tests/test_context.py` covering:
+  - empty/current stack behavior,
+  - nested override semantics,
+  - exception-safe frame cleanup,
+  - sync/async decorator behavior,
+  - concurrent async isolation,
+  - passthrough custom tags.
+- Updated `tests/test_integration_anthropic.py` to:
+  - use real `zolks.tag(...)` in sync emission path,
+  - add E2E assertion for `agent="test-agent"` propagation.
+- Ran full test suite (`25 passed`).
+
+### Why
+
+- Attribution correctness is the core weekend-2 value and must be concurrency-safe.
+
+### Next
+
+- Weekend 2 milestone 4: clean README to weekend-2 messaging and document `untagged` activation behavior.
+
+## Weekend 2 — Milestone 4: docs and activation messaging (completed)
+
+### What I did
+
+- Rewrote `README.md` to weekend-2 positioning:
+  - concise install + minimal usage,
+  - explicit `zolks.tag(...)` attribution example,
+  - `untagged` activation note for `zolks top`,
+  - corrected status back to Anthropic-only.
+- Updated `examples/live_demo.py` to use `zolks.tag(...)` instead of internal config mutation.
+
+### Why
+
+- Keeps onboarding honest and directly aligned with the attribution feature launch.
+
+### Next
+
+- Weekend 2 milestone 5: final verification + pre-PyPI build checks.
+
+## Weekend 2 — Milestone 5: verification and ship checklist (completed)
+
+### What I did
+
+- Ran full suite (`25 passed`) and package build (`uv build` success).
+- Added `PUBLISHING.md` with exact TestPyPI → PyPI release steps and verification commands.
+
+### Why
+
+- Gives a deterministic release path for Wednesday ship without guesswork.
+
+### Next
+
+- Publish to TestPyPI/PyPI when token is ready.
+
+## Weekend 2 — Milestone 6: local proxy architecture (completed)
+
+### What I did
+
+- Added the new proxy package:
+  - `src/zolks/proxy/server.py` for ASGI app creation and routing,
+  - `src/zolks/proxy/handlers.py` for `/v1/messages` and catchall forwarding,
+  - `src/zolks/proxy/event_builder.py` for response-to-event translation,
+  - `src/zolks/proxy/attribution.py` for User-Agent and `x-zolks-*` attribution.
+- Added `src/zolks/cli/proxy.py` with `zolks proxy start` and wired it into `cli/main.py`.
+- Added proxy-focused tests:
+  - `tests/test_attribution.py`,
+  - `tests/test_proxy.py`.
+
+### Why
+
+- This enables capture from any Anthropic-compatible tool via `ANTHROPIC_BASE_URL`, not only Python
+  SDK monkey-patching.
+
+### Next
+
+- Finalize packaging metadata and publish `0.2.0`.
+
+## Weekend 2 — Milestone 7: package + docs for 0.2.0 (in progress)
+
+### What I did
+
+- Bumped version metadata to `0.2.0` in `pyproject.toml` and `src/zolks/_version.py`.
+- Added optional dependency group `proxy` and enriched `dev` dependencies.
+- Added project URLs in `pyproject.toml`.
+- Rewrote `README.md` for dual mode usage (proxy + SDK).
+- Updated `KNOWN_LIMITATIONS.md` with dedicated proxy limitations section.
+
+### Why
+
+- The package metadata and docs now match the shipped behavior for weekend 2.
+
+### Next
+
+- Run full test/build/smoke verification and prepare release tagging/publish.
+
+## Weekend 2 — Milestone 8: one-command smoke test (`zolks try`) (completed)
+
+### What I did
+
+- Added `src/zolks/cli/try_cmd.py` implementing `zolks try`:
+  - preflight checks (Anthropic package, API key, proxy deps, keyring availability),
+  - in-process proxy startup with port fallback,
+  - one real Anthropic call through local proxy (`x-zolks-agent: zolks-try`),
+  - event flush/wait and immediate `zolks top` rendering,
+  - clear fix-oriented error output for setup/runtime failures.
+- Wired `try` into `src/zolks/cli/main.py`.
+- Added CLI tests for `try` registration and API-key preflight failure path.
+- Updated `README.md` with 3-line first-run path using `zolks try`.
+
+### Why
+
+- This creates a fast first-run magic moment and a full-stack release smoke test in one command.
+
+## 0.3.0 — Schema + precision refactor (completed)
+
+### What I did
+
+- Added `src/zolks/core/pricing.py` with versioned Anthropic pricing tables and
+  `CURRENT_PRICING_VERSION`.
+- Updated `Event` to include `pricing_version` and `source`, and re-exported pricing helpers.
+- Reworked `SQLiteWriter` with:
+  - schema versioning via `schema_meta`,
+  - nanodollar storage (`cost_nanodollars`),
+  - legacy 0.1/0.2 table archive flow (`events_v01_archive*`),
+  - new source/pricing columns and indexes.
+- Updated integrations:
+  - SDK emit path stamps `source="sdk"`,
+  - proxy emit paths stamp `source="proxy"`,
+  - all emitters stamp `pricing_version`.
+- Added shared CLI formatting in `src/zolks/cli/_format.py` and switched
+  `stats`/`top` to nanodollar-backed display formatting.
+- Updated `tail` to read and render nanodollar costs correctly.
+- Added/updated tests:
+  - `tests/test_format.py`,
+  - writer migration/archive/precision coverage,
+  - CLI micro-cent display check,
+  - proxy compressed-header regression protection.
+- Bumped package to `0.3.0` and updated docs (`README`, `KNOWN_LIMITATIONS`, `PUBLISHING`).
+
+### Why
+
+- `0.3.0` establishes the first stable schema with exact cost precision and predictable
+  forward migrations while preserving the existing UX surface.

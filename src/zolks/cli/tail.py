@@ -9,6 +9,8 @@ import time
 
 import click
 
+NANODOLLARS_PER_USD = 1_000_000_000
+
 
 def _default_db_path() -> Path:
     return Path(os.getenv("ZOLKS_DB_PATH", "~/.zolks/events.db")).expanduser()
@@ -32,17 +34,18 @@ def tail_cmd(db_path: Path | None, poll_interval: float, max_iterations: int | N
         while True:
             rows = conn.execute(
                 """
-                SELECT rowid, timestamp, model, cost_usd, latency_ms, COALESCE(agent, '(unknown)')
+                SELECT rowid, timestamp, model, cost_nanodollars, latency_ms, COALESCE(agent, '(unknown)')
                 FROM events
                 WHERE rowid > ?
                 ORDER BY rowid ASC
                 """,
                 (last_seen,),
             ).fetchall()
-            for rowid, timestamp, model, cost, latency_ms, agent in rows:
+            for rowid, timestamp, model, cost_nano, latency_ms, agent in rows:
                 last_seen = max(last_seen, int(rowid))
+                cost_usd = float(cost_nano) / NANODOLLARS_PER_USD
                 click.echo(
-                    f"{timestamp} | {agent} | {model} | ${float(cost):.4f} | {int(latency_ms)}ms"
+                    f"{timestamp} | {agent} | {model} | ${cost_usd:.6f} | {int(latency_ms)}ms"
                 )
             time.sleep(poll_interval)
             iterations += 1
