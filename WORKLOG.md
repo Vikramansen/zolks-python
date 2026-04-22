@@ -58,3 +58,23 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 4: implement `AsyncBuffer` and tests with a fake writer.
+
+## Milestone 4 — AsyncBuffer (completed)
+
+### What I did
+
+- Implemented `AsyncBuffer` in `src/zolks/core/buffer.py`:
+  - non-blocking `enqueue`,
+  - background flush loop with interval + batching,
+  - graceful `close()` draining.
+- Added singleton helpers `get_buffer()` and `set_buffer()` for upcoming integration wiring.
+- Added `tests/test_buffer.py` with checks for non-blocking enqueue, background flush, and close-drain behavior.
+- Ran `uv run pytest tests/test_event.py tests/test_writer.py tests/test_buffer.py`.
+
+### Why
+
+- Buffer decouples capture latency from user API latency.
+
+### Next
+
+- Milestone 5: implement config singleton, `init()`, and stub tag context with buffer/writer wiring.
