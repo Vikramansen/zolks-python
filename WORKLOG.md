@@ -163,3 +163,26 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 9: full local verification flow (`pytest`, build, install wheel, smoke run).
+
+## Milestone 9 — Local verification (completed)
+
+### What I did
+
+- Ran full tests: `uv run pytest` (16 passed).
+- Built package artifacts: `uv build` (sdist + wheel succeeded).
+- Installed built wheel locally: `uv pip install dist/zolks-0.1.0-py3-none-any.whl`.
+- Ran smoke checks:
+  - `uv run python -c "import zolks; zolks.init(auto_patch=False); ..."` (passed),
+  - `uv run zolks top --limit 3` (command executes and renders table).
+
+### Why
+
+- Confirms packaging and runtime sanity for first design-partner handoff.
+
+### Notes
+
+- Live Anthropic API call smoke test is not executed in CI-style verification without explicit credentials and networked API intent.
+
+### Next
+
+- Milestone 10: final cleanup + summarize known limitations before design-partner trial.
