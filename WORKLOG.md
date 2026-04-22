@@ -244,3 +244,19 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Weekend 2 milestone 2: wire Anthropic emit path to context attribution and update CLI activation label to `untagged`.
+
+## Weekend 2 — Milestone 2: integration wiring + activation UX (completed)
+
+### What I did
+
+- Updated `integrations/anthropic.py` to use `current_tags()` from context layer.
+- Promoted attribution fields from context and serialized extra tags as strings.
+- Updated `zolks top` group fallback label from `(unknown)` to `untagged`.
+
+### Why
+
+- This makes attribution actually flow into persisted events and creates a clear activation signal in CLI output.
+
+### Next
+
+- Weekend 2 milestone 3: add exhaustive context tests and integration attribution test.

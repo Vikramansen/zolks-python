@@ -11,6 +11,7 @@ from uuid import uuid4
 from zolks._version import __version__
 from zolks.core.buffer import get_buffer
 from zolks.core.config import get_config
+from zolks.core.context import ATTRIBUTION_FIELDS, current_tags
 from zolks.core.event import Event, compute_cost
 
 _patched = False
@@ -123,7 +124,7 @@ def _emit_event(
         cache_read_tokens=cache_read,
     )
 
-    tags = config.current_tags()
+    ctx = current_tags()
     event = Event(
         id=str(uuid4()),
         timestamp=datetime.now(timezone.utc),
@@ -135,14 +136,14 @@ def _emit_event(
         cache_read_tokens=cache_read,
         cost_usd=cost,
         latency_ms=latency_ms,
-        agent=tags.get("agent"),
-        user_id=tags.get("user_id"),
-        feature=tags.get("feature"),
-        session_id=tags.get("session_id"),
+        agent=ctx.get("agent"),
+        user_id=ctx.get("user_id"),
+        feature=ctx.get("feature"),
+        session_id=ctx.get("session_id"),
         tags={
-            k: v
-            for k, v in tags.items()
-            if k not in {"agent", "user_id", "feature", "session_id"}
+            k: str(v)
+            for k, v in ctx.items()
+            if k not in ATTRIBUTION_FIELDS
         },
         stream=bool(stream),
         success=success,

@@ -15,9 +15,9 @@ from rich.table import Table
 
 GroupBy = Literal["agent", "user", "feature", "model"]
 GROUP_COL = {
-    "agent": "COALESCE(agent, '(unknown)')",
-    "user": "COALESCE(user_id, '(unknown)')",
-    "feature": "COALESCE(feature, '(unknown)')",
+    "agent": "COALESCE(agent, 'untagged')",
+    "user": "COALESCE(user_id, 'untagged')",
+    "feature": "COALESCE(feature, 'untagged')",
     "model": "model",
 }
 
