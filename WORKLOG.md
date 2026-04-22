@@ -37,3 +37,24 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 3: implement `SQLiteWriter` schema + batch writes and add writer tests.
+
+## Milestone 3 — SQLite writer (completed)
+
+### What I did
+
+- Implemented `Writer` protocol and `SQLiteWriter` in `src/zolks/core/writer.py`.
+- Added schema migration with indexes and WAL mode.
+- Added transactional `write_batch()` with `INSERT OR REPLACE`.
+- Added writer tests for:
+  - idempotent migration,
+  - idempotent writes via primary key replacement,
+  - concurrent reader while writing.
+- Ran `uv run pytest tests/test_writer.py tests/test_event.py`.
+
+### Why
+
+- Writer guarantees are needed before building async buffering.
+
+### Next
+
+- Milestone 4: implement `AsyncBuffer` and tests with a fake writer.
