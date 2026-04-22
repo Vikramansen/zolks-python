@@ -224,3 +224,23 @@ This file is updated at each milestone for handoff safety if context resets.
 - Shortened README to a tighter quickstart flow.
 - Added `scripts/test.sh` so tests can be run with one command.
 - Kept existing live demo path and clarified the expected output.
+
+## Weekend 2 — Milestone 1: context attribution core (completed)
+
+### What I did
+
+- Added `src/zolks/core/context.py` with:
+  - ContextVar-based tag stack,
+  - `current_tags()`,
+  - `tag(...)` context manager,
+  - `track(...)` decorator for sync/async callables.
+- Updated package exports in `src/zolks/__init__.py` to expose `tag` and `track`.
+- Removed weekend-1 stub tag ownership from `core/config.py`.
+
+### Why
+
+- Context-local attribution is the foundation for safe concurrent tagging.
+
+### Next
+
+- Weekend 2 milestone 2: wire Anthropic emit path to context attribution and update CLI activation label to `untagged`.

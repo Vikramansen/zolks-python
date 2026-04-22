@@ -1,10 +1,9 @@
 """Runtime config and public init/tag API."""
 
-from contextlib import nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import os
 from pathlib import Path
-from typing import ContextManager, Optional
+from typing import Optional
 
 from .buffer import AsyncBuffer, get_buffer, set_buffer
 from .writer import SQLiteWriter
@@ -17,14 +16,6 @@ class Config:
     enabled: bool = True
     env: Optional[str] = os.getenv("ZOLKS_ENV")
     auto_patch: bool = True
-    _tags_stack: list[dict[str, str]] = field(default_factory=list)
-
-    def current_tags(self) -> dict[str, str]:
-        """Return merged tags for current execution scope."""
-        merged: dict[str, str] = {}
-        for tags in self._tags_stack:
-            merged.update(tags)
-        return merged
 
 
 _CONFIG = Config()
@@ -63,8 +54,3 @@ def init(
         from zolks.integrations.anthropic import patch_anthropic
 
         patch_anthropic()
-
-
-def tag(**_: str) -> ContextManager[None]:
-    """Temporary no-op tag context manager for weekend 1 scaffolding."""
-    return nullcontext()
