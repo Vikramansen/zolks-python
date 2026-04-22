@@ -123,3 +123,24 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Milestone 7: implement CLI commands (`stats`, `top`, `tail`) and CLI tests.
+
+## Milestone 7 — CLI commands (completed)
+
+### What I did
+
+- Implemented CLI command registration in `src/zolks/cli/main.py`.
+- Implemented:
+  - `stats` in `src/zolks/cli/stats.py`,
+  - `top` in `src/zolks/cli/top.py`,
+  - `tail` in `src/zolks/cli/tail.py`.
+- Added `tests/test_cli.py` using `CliRunner` and fixture events in temp SQLite DB.
+- Ran test suite including CLI + all existing milestones:
+  - `uv run pytest tests/test_cli.py tests/test_integration_anthropic.py tests/test_event.py tests/test_writer.py tests/test_buffer.py tests/test_config.py`
+
+### Why
+
+- CLI is the first user-visible product surface and validates end-to-end data utility.
+
+### Next
+
+- Milestone 8: tighten README with explicit quickstart and current constraints.
