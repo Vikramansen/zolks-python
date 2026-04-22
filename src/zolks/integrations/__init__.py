@@ -1,0 +1,1 @@
+"""External SDK integration adapters."""
