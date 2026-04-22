@@ -260,3 +260,27 @@ This file is updated at each milestone for handoff safety if context resets.
 ### Next
 
 - Weekend 2 milestone 3: add exhaustive context tests and integration attribution test.
+
+## Weekend 2 — Milestone 3: attribution tests (completed)
+
+### What I did
+
+- Added `tests/test_context.py` covering:
+  - empty/current stack behavior,
+  - nested override semantics,
+  - exception-safe frame cleanup,
+  - sync/async decorator behavior,
+  - concurrent async isolation,
+  - passthrough custom tags.
+- Updated `tests/test_integration_anthropic.py` to:
+  - use real `zolks.tag(...)` in sync emission path,
+  - add E2E assertion for `agent="test-agent"` propagation.
+- Ran full test suite (`25 passed`).
+
+### Why
+
+- Attribution correctness is the core weekend-2 value and must be concurrency-safe.
+
+### Next
+
+- Weekend 2 milestone 4: clean README to weekend-2 messaging and document `untagged` activation behavior.

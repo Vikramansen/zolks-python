@@ -7,6 +7,8 @@ import asyncio
 import types
 import sys
 
+import zolks
+from zolks.core.context import current_tags
 from zolks.core.config import get_config
 from zolks.integrations import anthropic as integration
 
@@ -64,7 +66,6 @@ def _setup_runtime() -> _RecorderBuffer:
     cfg = get_config()
     cfg.enabled = True
     cfg.env = "test"
-    cfg._tags_stack = [{"agent": "refund-bot", "feature": "checkout", "team": "growth"}]
 
     recorder = _RecorderBuffer()
     integration.get_buffer = lambda: recorder  # type: ignore[assignment]
@@ -79,7 +80,8 @@ def test_sync_messages_create_emits_event() -> None:
     integration.patch_anthropic()
 
     messages_cls = sys.modules["anthropic.resources.messages"].Messages
-    response = messages_cls().create(model="claude-haiku-4-5", stream=False)
+    with zolks.tag(agent="refund-bot", feature="checkout", team="growth"):
+        response = messages_cls().create(model="claude-haiku-4-5", stream=False)
     assert response.usage.input_tokens == 11
     assert len(recorder.events) == 1
     event = recorder.events[0]
@@ -120,3 +122,17 @@ def test_async_messages_create_emits_event() -> None:
     asyncio.run(run())
     assert len(recorder.events) == 1
     assert recorder.events[0].model == "claude-sonnet-4"
+
+
+def test_tag_context_propagates_agent_to_emitted_event() -> None:
+    _install_fake_anthropic()
+    recorder = _setup_runtime()
+    integration.patch_anthropic()
+    messages_cls = sys.modules["anthropic.resources.messages"].Messages
+
+    with zolks.tag(agent="test-agent"):
+        _ = messages_cls().create(model="claude-haiku-4-5", stream=False)
+
+    assert len(recorder.events) == 1
+    assert recorder.events[0].agent == "test-agent"
+    assert current_tags() == {}
