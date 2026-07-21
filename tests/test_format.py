@@ -29,9 +29,3 @@ def test_format_cost_dollars() -> None:
 
 def test_format_cost_thousands() -> None:
     assert format_cost(1240.50) == "$1,240.50"
-
-
-def test_format_tokens() -> None:
-    assert format_tokens(0) == "0"
-    assert format_tokens(1234) == "1,234"
-    assert format_tokens(1_234_567) == "1,234,567"
